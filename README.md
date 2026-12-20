@@ -1,6 +1,7 @@
 ﻿# 八术同盘
  
 >福生无量天尊，善
+>
 >传统术数排盘算法与可复算解读 · 纯 Python 标准库 · 零依赖 · 本地优先
 
 **[在线体验](https://xuanfeng.fun/bashu/)** · [交接文档](HANDOVER.md) · [算法总纲](ALGORITHM.md) · [声明与边界](DISCLAIMER.md) · [MIT License](LICENSE)
