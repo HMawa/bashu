@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>八术同盘 · 八字 / 梅花 / 六爻 / 紫微 / 奇门 / 大六壬 / 太乙 / 玄空飞星 + 黄历</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="is-empty">
+
+<!-- ======================= 分区导航（固定） ======================= -->
+<nav class="zonenav" id="zonenav" aria-label="分区导航">
+  <button type="button" class="zn is-on" data-zone="all"><i>0</i>总览</button>
+  <button type="button" class="zn" data-zone="mingli"><i>1</i>命理</button>
+  <button type="button" class="zn" data-zone="guazhan"><i>2</i>卦占</button>
+  <button type="button" class="zn" data-zone="xingming"><i>3</i>星命</button>
+  <button type="button" class="zn" data-zone="fangwei"><i>4</i>方位</button>
+  <button type="button" class="zn" data-zone="ronghe"><i>5</i>融合</button>
+<a class="zn zn-jx" href="./jixiong" title="只看吉凶（大日历 + 时辰轮 + 宜忌）">吉凶 <i>J</i></a>
+  <span class="zn-sp"></span>
+  <button type="button" class="zn-motion is-on" id="f-motion" title="动效开关（快捷键 M）">动效</button>
+</nav>
+
+<!-- ======================= 顶栏：只留输入 + 口径 + 推演 ======================= -->
+<header class="topbar">
+  <div class="bar-row">
+    <div class="brand">
+      <span class="brand-mark">玄</span>
+      <span class="brand-text">
+        <b>八术同盘</b>
+        <i id="src-tag">等待输入</i>
+      </span>
+    </div>
+
+    <form class="controls" id="pan-form" autocomplete="off">
+      <label class="ctl">
+        <span>时刻</span>
+        <input type="datetime-local" id="f-dt" step="60" placeholder="2026-11-01T16:27">
+      </label>
+      <label class="ctl">
+        <span>经度</span>
+        <input type="number" id="f-lon" value="116.4" step="0.1" min="-180" max="180">
+      </label>
+      <label class="ctl">
+        <span>性别</span>
+        <select id="f-gender">
+          <option value="male">男</option>
+          <option value="female">女</option>
+        </select>
+      </label>
+      <label class="ctl">
+        <span>报数</span>
+        <input type="text" id="f-nums" placeholder="7,5" size="5" inputmode="numeric">
+      </label>
+      <label class="ctl">
+        <span>局数</span>
+        <input type="number" id="f-ju" min="1" max="9" placeholder="1-9">
+      </label>
+      <label class="ctl ctl-chk">
+        <input type="checkbox" id="f-truesolar">
+        <span>真太阳时</span>
+      </label>
+      <button type="submit" id="f-go">推演</button>
+    </form>
+  </div>
+
+  <!-- 口径控制条（长说明在 title，不撑高布局） -->
+  <div class="bar-row bar-caliber">
+    <span class="cb-title">口径</span>
+    <label class="ctl ctl-s" title="庚干四化的三种排法，只影响庚年的化科/化忌">
+      <span>四化表</span>
+      <select id="f-mutagen">
+        <option value="quanshu">全书系</option>
+        <option value="tianfu_ke">天府科</option>
+        <option value="tianxiang_ji">天相忌</option>
+      </select>
+    </label>
+    <label class="ctl ctl-s" title="流年斗君两版：A 只数到生月，B 含生时项">
+      <span>斗君</span>
+      <select id="f-doujun">
+        <option value="B">B 含生时项</option>
+        <option value="A">A 只数到生月</option>
+      </select>
+    </label>
+    <label class="ctl ctl-s" title="奇门定局：拆补法 = 节气看实际交节；置闰法 = 符头连续排三元">
+      <span>奇门定局</span>
+      <select id="f-qimen">
+        <option value="chaibu">拆补法</option>
+        <option value="zhirun">置闰法</option>
+      </select>
+    </label>
+    <label class="ctl ctl-s ctl-thr" title="置闰阈值（单位：日），仅置闰法有意义，取值 1–15">
+      <span>阈值</span>
+      <input type="number" id="f-threshold" min="1" max="15" placeholder="9" disabled>
+    </label>
+    <label class="ctl ctl-s" title="坐山（二十四山）：玄空飞星宅盘用；留空 = 不提供坐向，只出年月日时四盘，宅盘与吉凶一律不评">
+      <span>坐山</span>
+      <select id="f-shan">
+        <option value="">不提供</option>
+        <option>子</option><option>癸</option><option>丑</option><option>艮</option>
+        <option>寅</option><option>甲</option><option>卯</option><option>乙</option>
+        <option>辰</option><option>巽</option><option>巳</option><option>丙</option>
+        <option>午</option><option>丁</option><option>未</option><option>坤</option>
+        <option>申</option><option>庚</option><option>酉</option><option>辛</option>
+        <option>戌</option><option>乾</option><option>亥</option><option>壬</option>
+      </select>
+    </label>
+    <label class="ctl ctl-s" title="朝向（二十四山）：留空则由排盘层按对宫推导">
+      <span>朝向</span>
+      <select id="f-xiang">
+        <option value="">自动（对宫）</option>
+        <option>子</option><option>癸</option><option>丑</option><option>艮</option>
+        <option>寅</option><option>甲</option><option>卯</option><option>乙</option>
+        <option>辰</option><option>巽</option><option>巳</option><option>丙</option>
+        <option>午</option><option>丁</option><option>未</option><option>坤</option>
+        <option>申</option><option>庚</option><option>酉</option><option>辛</option>
+        <option>戌</option><option>乾</option><option>亥</option><option>壬</option>
+      </select>
+    </label>
+    <label class="ctl ctl-s" title="换日口径：23 时归次日 / 00 时分早晚子时（只影响 23:00–23:59）">
+      <span>换日</span>
+      <select id="f-daydivide">
+        <option value="zi23">23 时归次日</option>
+        <option value="zi00">00 时换日</option>
+      </select>
+    </label>
+    <label class="ctl ctl-s" title="换年口径：立春换年 / 正月初一换年">
+      <span>换年</span>
+      <select id="f-yeardivide">
+        <option value="lichun">立春</option>
+        <option value="zheng">正月初一</option>
+      </select>
+    </label>
+    <span class="dirty" id="dirty" hidden>参数已改 · 回车或点「推演」（停手 0.6 秒也会自动算）</span>
+  </div>
+</header>
+
+<!-- ======================= 错误条（后端原文，不弹窗） ======================= -->
+<div class="errbar" id="errbar" hidden>
+  <span class="errbar-tag" id="errbar-tag">输入错误</span>
+  <span class="errbar-text" id="errbar-text"></span>
+</div>
+
+<!-- ======================= 空态：填入时刻开始推演 ======================= -->
+<section class="empty-state" id="empty-state">
+  <div class="es-card">
+    <div class="es-mark">玄</div>
+    <h1>填入时刻，开始推演</h1>
+    <p class="es-lead">
+      本页把 <b>8 术</b>与 <b>黄历</b>在同一个时刻上算完，并排显示、互相对照：
+      八字 · 梅花 · 六爻 · 紫微 · 奇门 · 大六壬 · 太乙 · 玄空飞星 · 黄历。
+    </p>
+    <ul class="es-list">
+      <li><b>怎么用</b>：填时刻（必填）→ 回车或点「推演」；也可停手 0.6 秒自动算。经度默认 116.4（东八区中心）。</li>
+      <li><b>算什么</b>：每术给出本术自己的盘面与断语档位；黄历给出建除/值神/二十八宿/宜忌/吉时/冲煞。</li>
+      <li><b>怎么读</b>：每张术卡的档位是<b>该术独立断语</b>；融合区只做并列对照与一致性提示，<b>不做加权投票、不给单一吉凶总分</b>。</li>
+    </ul>
+    <div class="es-offline" id="empty-offline" hidden>
+      <span class="es-offline-t">未连接推演服务</span>
+      <code id="f-cmd">python web/serve.py --port 8765</code>
+      <button type="button" class="ghost" id="f-copy">复制命令</button>
+    </div>
+    <p class="es-note">传统断语，非预测；不用于疾病、寿命、法律、投资、婚配的必然性判断。</p>
+  </div>
+</section>
+
+<!-- ======================= 主体：八盘 + 黄历 + 融合层 ======================= -->
+<main class="panes" hidden>
+
+  <!-- 第一列：命理 —— 八字 / 梅花 / 黄历 / 时间尺度 -->
+  <div class="col col-1" data-zone="mingli">
+    <section class="card" data-zone="mingli" id="card-bazi">
+      <div class="card-head"><h2>八字</h2><span class="card-sub" id="bazi-sub">—</span></div>
+      <div class="card-body" id="bazi-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card" data-zone="guazhan" id="card-meihua">
+      <div class="card-head"><h2>梅花</h2><span class="card-sub" id="meihua-sub">—</span></div>
+      <div class="card-body" id="meihua-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card" data-zone="mingli" id="card-almanac">
+      <div class="card-head"><h2>黄历</h2><span class="card-sub" id="almanac-sub">日期与宜忌</span></div>
+      <div class="core-line" id="core-chips"><span class="chip chip-dim">—</span></div>
+      <div class="card-body" id="almanac-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card card-tight" data-zone="ronghe" id="card-timeline">
+      <div class="card-head"><h2>时间尺度</h2><span class="card-sub">此刻落在哪一层周期</span></div>
+      <div class="card-body" id="timeline-body"><div class="placeholder">—</div></div>
+    </section>
+  </div>
+
+  <!-- 第二列：卦占 —— 六爻 / 大六壬 -->
+  <div class="col col-2" data-zone="guazhan">
+    <section class="card" data-zone="guazhan" id="card-liuyao">
+      <div class="card-head"><h2>六爻</h2><span class="card-sub" id="liuyao-sub">—</span>
+        <span class="ly-mode" id="liuyao-mode" hidden title="本盘六爻为手动起卦（不由起卦时间推得）">手动</span>
+        <button type="button" class="ly-open" id="f-manual-open" title="手动摇卦（六爻值）或按卦名起卦，只作用于六爻，其余七术仍按起卦时间">手动起卦</button>
+      </div>
+      <div class="card-body" id="liuyao-body"><div class="placeholder">—</div></div>
+      <!-- 手动起卦面板：绝对定位浮层，展开不改变布局（不影响溢出体检） -->
+      <div class="ly-panel" id="liuyao-panel" hidden>
+        <div class="lyp-head">
+          <span class="lyp-title">手动起卦 · 六爻</span>
+          <span class="lyp-hint">初爻在下，上爻在上</span>
+          <button type="button" class="lyp-x" id="f-manual-close" title="收起（不改变当前盘）">×</button>
+        </div>
+        <div class="lyp-lines" id="lyp-lines"></div>
+        <div class="lyp-preview" id="lyp-preview">—</div>
+        <div class="lyp-actions">
+          <button type="button" class="lyp-btn lyp-primary" id="f-lyp-apply">应用并重算</button>
+          <button type="button" class="lyp-btn" id="f-lyp-roll" title="模拟三枚铜钱摇六次（掷完只预览，点「应用并重算」才重算）">掷卦</button>
+          <button type="button" class="lyp-btn" id="f-lyp-reset" title="清掉手动盘，回到时间起卦（六爻与梅花同源）">恢复时间法</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-zone="mingli" id="card-liuren">
+      <div class="card-head"><h2>大六壬</h2><span class="card-sub" id="liuren-sub">—</span></div>
+      <div class="card-body" id="liuren-body"><div class="placeholder">—</div></div>
+    </section>
+  </div>
+
+  <!-- 第三列：星命 —— 紫微 / 太乙 -->
+  <div class="col col-3" data-zone="xingming">
+    <section class="card" data-zone="xingming" id="card-ziwei">
+      <div class="card-head"><h2>紫微</h2><span class="card-sub" id="ziwei-sub">—</span></div>
+      <div class="card-body" id="ziwei-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card" data-zone="mingli" id="card-taiyi">
+      <div class="card-head"><h2>太乙</h2><span class="card-sub" id="taiyi-sub">—</span></div>
+      <div class="card-body" id="taiyi-body"><div class="placeholder">—</div></div>
+    </section>
+  </div>
+
+  <!-- 第四列：方位 —— 奇门 / 玄空飞星 -->
+  <div class="col col-4" data-zone="fangwei">
+    <section class="card" data-zone="fangwei" id="card-qimen">
+      <div class="card-head"><h2>奇门</h2><span class="card-sub" id="qimen-sub">—</span></div>
+      <div class="card-body" id="qimen-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card" data-zone="fangwei" id="card-xuankong">
+      <div class="card-head"><h2>玄空飞星</h2><span class="card-sub" id="xuankong-sub">—</span></div>
+      <div class="card-body" id="xuankong-body"><div class="placeholder">—</div></div>
+    </section>
+  </div>
+
+  <!-- 第五列：融合层 —— 评估汇总 / 交叉校验 / 共振 / 五行画像 -->
+  <div class="col col-5" data-zone="ronghe">
+    <section class="card" data-zone="ronghe" id="card-summary">
+      <div class="card-head"><h2>评估汇总</h2><span class="card-sub" id="summary-sub">并列，不加权</span></div>
+      <div class="card-body" id="summary-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card" data-zone="ronghe" id="card-checks">
+      <div class="card-head"><h2>交叉校验</h2><span class="card-sub" id="checks-sub">—</span></div>
+      <div class="card-body" id="checks-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card" data-zone="ronghe" id="card-resonance">
+      <div class="card-head"><h2>共振</h2><span class="card-sub">同一符号跨术重数 ≥2</span></div>
+      <div class="card-body" id="resonance-body"><div class="placeholder">—</div></div>
+    </section>
+
+    <section class="card card-tight" data-zone="ronghe" id="card-wuxing">
+      <div class="card-head"><h2>五行画像</h2><span class="card-sub" id="wuxing-sub">结构分布，不作吉凶加权</span></div>
+      <div class="card-body" id="wuxing-body"><div class="placeholder">—</div></div>
+    </section>
+  </div>
+
+</main>
+
+<button type="button" class="to-top" id="totop" title="回到顶部">↑ 顶部</button>
+
+<script src="app.js"></script>
+</body>
+</html>

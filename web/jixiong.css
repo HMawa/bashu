@@ -1,0 +1,616 @@
+﻿/* ============================================================================
+   吉凶专页 · 独立样式（不依赖 style.css）
+   - 只承载「吉凶」：大日历、宜忌、时辰轮/日轮、12 时辰条、八术档位、黄历小宫格
+   - 令牌与主页面同源（暗底金线），不引入新主色
+   ========================================================================== */
+
+:root {
+  --bg: #0a0d12;
+  --card: #0f131a;
+  --card2: #131821;
+  --line: #1e242e;
+  --line2: #2a3240;
+  --fg: #dfe6ef;
+  --fg2: #c3ccd8;
+  --dim: #8b97a6;
+  --dim2: #6b7684;
+
+  --accent: #c8a45c;
+  --ok: #4fae74;
+  --bad: #cf7a70;
+  --diff: #cfa445;
+
+  --jin: #c2cfdd;
+  --mu: #5d9c72;
+  --huo: #c96a5c;
+  --tu: #b99a5a;
+  --shui: #4483c4;
+
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 380ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  --wheel: clamp(300px, 78vw, 340px);
+  --r: 600px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background:
+    radial-gradient(120% 90% at 50% -10%, #10151d 0%, var(--bg) 60%) fixed;
+  color: var(--fg);
+  font: 12.5px/1.55 "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3 { margin: 0; font-weight: 600; }
+
+/* ------------------------------------------------------------------ 顶部条 */
+.jx-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(10, 13, 18, .92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+
+.jx-back {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 15px;
+}
+.jx-back:hover { border-color: var(--accent); }
+
+.jx-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; flex-wrap: nowrap; }
+#jx-date { font-size: 14px; letter-spacing: .5px; white-space: nowrap; }
+.jx-sub {
+  font-size: 11px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jx-now { flex: none; display: flex; align-items: center; gap: 8px; }
+#jx-now { font-size: 11.5px; color: var(--fg2); font-variant-numeric: tabular-nums; }
+
+.jx-btn {
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: var(--card2);
+  color: var(--fg2);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.jx-btn:hover { border-color: var(--accent); color: var(--accent); }
+.jx-btn.is-on { border-color: var(--accent); color: var(--accent); background: #1b1710; }
+
+/* ------------------------------------------------------------------ 错误条 */
+.jx-err {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  margin: 8px 12px 0;
+  padding: 6px 10px;
+  border: 1px solid #6d2a2a;
+  border-left-width: 3px;
+  border-radius: 5px;
+  background: #1a1013;
+  color: #e8b2ab;
+  font-size: 11.5px;
+}
+.jx-err[hidden] { display: none; }
+.jx-err b { color: #f0a79e; font-weight: 600; }
+#jx-errt { flex: 1; min-width: 0; word-break: break-word; }
+
+/* ------------------------------------------------------------------ 主体 */
+.jx-main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 12px 28px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* 大日历块 + 宜忌（移动端：上下；桌面：左栏上下） */
+.jx-hero { display: grid; gap: 12px; }
+
+.jx-cal {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #121822 0%, var(--card) 100%);
+  padding: 14px 12px 12px;
+  text-align: center;
+}
+
+.jx-cal-day {
+  font: 300 clamp(64px, 14vw, 120px)/0.92 "Songti SC", "Noto Serif SC", "SimSun", serif;
+  color: #f2f6fb;
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jx-cal-lunar {
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: clamp(17px, 4.2vw, 30px);
+  line-height: 1.15;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+.jx-cal-gz {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  color: var(--dim);
+  letter-spacing: .5px;
+}
+
+/* 宜 / 忌 ---------------------------------------------------------------- */
+.jx-yj { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+
+.jx-yj-col {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 8px 9px 9px;
+  min-width: 0;
+}
+
+.jx-yj-col i {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+.jx-yi i { color: var(--ok); }
+.jx-ji i { color: var(--bad); }
+
+.jx-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.jx-tag {
+  font-size: 11.5px;
+  line-height: 1.4;
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.jx-yi .jx-tag { color: var(--ok); background: rgba(79, 174, 116, .10); }
+.jx-ji .jx-tag { color: var(--bad); background: rgba(207, 122, 112, .10); }
+
+/* --------------------------------------------------------------- 轮盘区 */
+.jx-wheelbox { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.jx-wheel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 8px 8px 10px;
+  min-width: 0;
+}
+
+.jx-wheel-h {
+  font-size: 11.5px;
+  letter-spacing: 2px;
+  color: var(--dim);
+  margin: 0 2px 6px;
+}
+.jx-wheel-h span { letter-spacing: 0; color: var(--accent); margin-left: 6px; }
+
+.jx-ring {
+  position: relative;
+  width: min(100%, var(--wheel));
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+
+.jx-wheel-day .jx-ring { width: min(100%, calc(var(--wheel) * .78)); }
+
+.jx-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.jx-labels { position: absolute; inset: 0; pointer-events: none; }
+
+.jx-lab {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.jx-lab b { display: block; font-weight: 600; font-size: clamp(12px, 3.6vw, 14px); color: var(--fg2); }
+.jx-lab em { display: block; font-style: normal; font-size: clamp(10px, 2.6vw, 11px); color: var(--dim); }
+.jx-lab.is-ji b, .jx-lab.is-ji em { color: var(--ok); }
+.jx-lab.is-xiong b, .jx-lab.is-xiong em { color: var(--bad); }
+.jx-lab.is-cur b { color: var(--fg); }
+
+.jx-dlab { font-size: clamp(10px, 2.6vw, 12px); color: var(--dim); }
+.jx-dlab.is-day { color: var(--accent); font-weight: 600; }
+
+/* 盘心文字：HTML 层，字号不随 viewBox 缩放 */
+.jx-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 44%;
+  text-align: center;
+  pointer-events: none;
+  padding: 4px 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(15, 19, 26, .96) 52%, rgba(15, 19, 26, 0) 74%);
+}
+.jx-hub .l1 { font-size: 14px; line-height: 1.25; color: var(--fg); }
+.jx-hub .l2 { font-size: 11px; line-height: 1.3; color: var(--accent); }
+.jx-hub .l3 { font-size: 10px; line-height: 1.3; color: var(--dim); }
+.jx-hub-sm { width: 36%; }
+.jx-hub-sm .l1 { font-size: 12.5px; }
+
+.jx-hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50%;
+}
+.jx-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.jx-cap { font-size: 11px; color: var(--dim2); text-align: center; margin-top: 4px; min-height: 16px; }
+.jx-note { font-size: 10px; color: var(--dim2); text-align: center; margin-top: 4px; }
+
+/* --------------------------------------------------------- 12 时辰条 */
+.jx-hours {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 8px;
+}
+
+.jx-hcell {
+  display: grid;
+  gap: 1px;
+  place-items: center;
+  padding: 5px 0 4px;
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  background: #0c1016;
+  color: var(--fg2);
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.jx-hcell b { font-size: 12.5px; font-weight: 600; }
+.jx-hcell i { font-style: normal; font-size: 10px; color: var(--dim); }
+.jx-hcell.is-ji b { color: var(--ok); }
+.jx-hcell.is-ji i { color: var(--ok); }
+.jx-hcell.is-xiong b { color: var(--bad); }
+.jx-hcell.is-xiong i { color: var(--bad); }
+.jx-hcell.is-cur { border-color: var(--accent); background: var(--card2); box-shadow: inset 0 0 0 1px rgba(200, 164, 92, .45); }
+.jx-hcell.is-cur b { color: var(--accent); }
+.jx-hcell:hover { border-color: var(--line2); background: #10151d; }
+
+/* ------------------------------------------------------------- 八术区 */
+.jx-arts {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  padding: 10px;
+}
+
+.jx-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.jx-sec-h h2 { font-size: 12.5px; letter-spacing: 2px; color: var(--accent); }
+.jx-sec-h h2::before { content: "▏"; color: var(--accent); margin-right: 1px; }
+
+.jx-shan { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--dim); }
+.jx-shan label { display: flex; align-items: center; gap: 4px; }
+.jx-shan select {
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--line2);
+  border-radius: 5px;
+  background: #0c1016;
+  color: var(--fg2);
+  font: inherit;
+  font-size: 11px;
+}
+
+.jx-artlist { display: grid; gap: 6px; margin-top: 9px; }
+
+.jx-art {
+  display: grid;
+  grid-template-columns: 62px 54px minmax(60px, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #0c1016;
+}
+
+.jx-art-name { font-size: 12px; color: var(--fg2); }
+.jx-art-name em { display: block; font-style: normal; font-size: 10px; color: var(--dim2); }
+
+.jx-badge {
+  justify-self: start;
+  font-size: 11px;
+  line-height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.jx-badge.g-大吉 { color: #7ad39a; background: rgba(122, 211, 154, .12); }
+.jx-badge.g-吉 { color: #8fd3a8; background: rgba(143, 211, 168, .10); }
+.jx-badge.g-平 { color: #9aa6b8; background: rgba(154, 166, 184, .10); }
+.jx-badge.g-凶 { color: #e2a199; background: rgba(226, 161, 153, .10); }
+.jx-badge.g-大凶 { color: #ef8d80; background: rgba(239, 141, 128, .14); }
+.jx-badge.g-无评估 { color: var(--dim2); background: transparent; }
+
+/* 双向分值条：中心 0 刻度 */
+.jx-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: #0a0e14;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.jx-bar::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line2);
+}
+.jx-bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+  border-radius: 4px;
+  transform-origin: left center;
+  animation: jxGrow var(--dur-3) var(--ease) forwards;
+}
+.jx-bar i.pos { left: 50%; background: linear-gradient(90deg, rgba(79, 174, 116, .35), var(--ok)); }
+.jx-bar i.neg { right: 50%; background: linear-gradient(270deg, rgba(207, 122, 112, .35), var(--bad)); }
+.jx-bar i.zero { left: 50%; width: 2px !important; background: var(--line2); animation: none; }
+
+@keyframes jxGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+.jx-val { font-size: 11.5px; color: var(--dim); text-align: right; }
+
+.jx-more {
+  grid-column: 1 / -1;
+  border-top: 1px dashed var(--line);
+  margin-top: 3px;
+  padding-top: 4px;
+}
+.jx-more summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--dim);
+  list-style: none;
+}
+.jx-more summary::-webkit-details-marker { display: none; }
+.jx-more summary::before { content: "▸ "; color: var(--accent); }
+.jx-more[open] summary::before { content: "▾ "; }
+
+.jx-items { display: grid; gap: 2px; margin: 4px 0 2px; }
+.jx-item { display: grid; grid-template-columns: 12px 1fr auto; gap: 6px; font-size: 11px; color: var(--dim); }
+.jx-item s { text-decoration: none; font-style: normal; }
+.jx-item .k { color: var(--fg2); }
+.jx-item .g-吉 { color: var(--ok); }
+.jx-item .g-凶 { color: var(--bad); }
+.jx-item .g-平 { color: var(--dim); }
+.jx-src { font-size: 10px; color: var(--dim2); line-height: 1.45; }
+
+/* 汇总 */
+.jx-sum {
+  margin-top: 9px;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--line2);
+  border-radius: 8px;
+  background: #0c1016;
+}
+.jx-sum-line { font-size: 12px; color: var(--fg2); }
+.jx-sum-line b { color: var(--accent); }
+.jx-sum-dist { display: flex; gap: 6px; flex-wrap: wrap; margin: 5px 0 3px; }
+.jx-sum-dist span {
+  font-size: 11px;
+  padding: 0 5px;
+  border-radius: 3px;
+  border: 1px solid var(--line2);
+  color: var(--dim);
+}
+.jx-sum small { display: block; font-size: 10.5px; color: var(--dim2); line-height: 1.5; }
+
+/* --------------------------------------------------------- 小宫格 */
+.jx-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.jx-cell {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  padding: 7px 9px 8px;
+  min-width: 0;
+}
+.jx-cell h3 {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--dim);
+  margin-bottom: 3px;
+}
+.jx-cell p { margin: 0; font-size: 12.5px; color: var(--fg2); line-height: 1.45; }
+.jx-cell p b { color: var(--fg); font-weight: 600; }
+.jx-cell p .ok { color: var(--ok); }
+.jx-cell p .bad { color: var(--bad); }
+.jx-cell p .sm { font-size: 11px; color: var(--dim); }
+
+/* --------------------------------------------------------- 免责 */
+.jx-disc {
+  font-size: 10.5px;
+  color: var(--dim2);
+  text-align: center;
+  line-height: 1.6;
+  padding: 2px 6px 0;
+}
+
+.jx-pending { font-size: 11px; color: var(--dim2); }
+.jx-empty .jx-main { opacity: .35; }
+
+/* --------------------------------------------------------- 桌面版式 */
+@media (min-width: 760px) {
+  .jx-wheelbox { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; }
+  .jx-cells { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .jx-art { grid-template-columns: 74px 58px minmax(90px, 1fr) 48px; }
+}
+
+@media (min-width: 1200px) {
+  .jx-main {
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    grid-template-areas:
+      "hero wheel"
+      "hero hours"
+      "arts arts"
+      "cells cells"
+      "disc disc";
+    align-items: start;
+    gap: 14px;
+  }
+  .jx-hero { grid-area: hero; }
+  .jx-wheelbox { grid-area: wheel; }
+  .jx-hours { grid-area: hours; }
+.jx-hourswrap { grid-area: hours; }
+  .jx-arts { grid-area: arts; }
+  .jx-cells { grid-area: cells; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .jx-disc { grid-area: disc; }
+  .jx-yj { grid-template-columns: 1fr; }
+  .jx-tag { font-size: 12px; }
+}
+
+/* 手机上 12 时辰条允许自己横滚（只让它自己滚，别让整页横滚） */
+@media (max-width: 759px) {
+  /* 首屏顺序：大日历 → 宜忌 → 时辰轮 → 12 时辰条 → 日轮 → 八术 → 小宫格 */
+  .jx-main { display: flex; flex-direction: column; gap: 12px; }
+  .jx-wheelbox { display: contents; }
+  .jx-hero { order: 2; }
+  .jx-wheel-hour { order: 4; }
+  .jx-hours { order: 5; }
+  .jx-hourswrap { order: 5; width: 100%; min-width: 0; }
+  .jx-wheel-day { order: 6; }
+  .jx-arts { order: 7; }
+  .jx-cells { order: 8; }
+  .jx-disc { order: 9; }
+  .jx-hours {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .jx-hcell { flex: 0 0 auto; width: 52px; }
+  .jx-arts { padding: 9px 8px; }
+  .jx-art {
+    grid-template-columns: 54px 50px minmax(48px, 1fr) 40px;
+    gap: 6px;
+  }
+  .jx-shan .jx-sr { display: none; } /* 手机只留坐山，朝向随对宫自动 */
+}
+
+@media (max-width: 460px) {
+  .jx-sub { display: none; }        /* 窄屏优先保证日期完整可见 */
+  #jx-now { font-size: 11px; }
+}
+
+@media (max-width: 420px) {
+  .jx-main { padding: 10px 9px 24px; }
+  .jx-cal { padding: 12px 8px 10px; }
+  .jx-yj { grid-template-columns: 1fr; }
+}
+
+/* 动效开关：prefers-reduced-motion 或 ?motion=0（body.no-motion）直落 */
+@media (prefers-reduced-motion: reduce) {
+  .jx-bar i { animation: none !important; }
+  * { transition: none !important; }
+}
+body.no-motion .jx-bar i { animation: none !important; }
+body.no-motion * { transition: none !important; }
+
+/* 指针与扇区过渡 */
+.jx-ptr { transition: transform var(--dur-3) var(--ease); }   /* 旋转中心由 rotate(a cx cy) 自带；再加 transform-origin 会被重复应用（SVG2 属性映射到 CSS transform）*/
+body.no-motion .jx-ptr { transition: none; }
+
+/* ---------- v2 小修：农历去重不换行 / 时辰条滑动提示 / 分值条方向 / 八术限宽 ---------- */
+.jx-cal-lunar { white-space: nowrap; display: flex; align-items: baseline; justify-content: center; gap: 5px; overflow: hidden; }
+.jx-cal-lunar .ly-y { font-size: 12px; color: var(--dim); letter-spacing: .5px; font-weight: 400; }
+.jx-cal-lunar .ly-m { font-size: clamp(17px, 4.2vw, 30px); color: var(--accent); font-weight: 600; letter-spacing: 1px; }
+
+.jx-hourswrap { position: relative; min-width: 0; }
+.jx-hourswrap.is-more-r::after {
+  content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 26px; pointer-events: none; z-index: 2;
+  background: linear-gradient(90deg, rgba(10,13,18,0) 0%, rgba(9,12,17,.72) 62%, rgba(8,10,14,.96) 100%);
+}
+
+/* 分值条：6px 粗、中间 1px 零线、从中线向数值方向生长、数值紧贴条末端 */
+.jx-art { max-width: 640px; }
+.jx-bar {
+  position: relative; height: 6px; border: 0; border-radius: 3px;
+  background: #141a23; overflow: visible;
+}
+.jx-bar::after {
+  content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px;
+  background: #3a4352; transform: translateX(-.5px);
+}
+.jx-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; display: block; }
+.jx-bar i.pos { left: 50%; background: linear-gradient(90deg, rgba(79,174,116,.5), var(--ok)); }
+.jx-bar i.neg { right: 50%; background: linear-gradient(270deg, rgba(207,122,112,.5), var(--bad)); }
+.jx-bar i.zero { left: 50%; width: 2px; transform: translateX(-1px); background: #3a4352; }
+.jx-val { min-width: 46px; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 八术吉凶卡：边框贴住内容（汇总块保持整宽） */
+.jx-arts { max-width: 760px; }
+.jx-arts .jx-art { max-width: none; }   /* 卡已限宽，行铺满卡内，不再留二次留白 */
+@media (max-width: 767px) { .jx-arts { max-width: none; } }
+
+/* 手动盘小标（吉凶页日期行右侧） */
+.jx-manual {
+  font-size: 10px; line-height: 1.6; letter-spacing: 1px;
+  color: var(--accent); border: 1px solid rgba(200, 164, 92, .5);
+  border-radius: 3px; padding: 0 5px;
+}
+.jx-manual[hidden] { display: none; }

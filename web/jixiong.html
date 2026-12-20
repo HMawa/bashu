@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>吉凶 · 八术同盘</title>
+<link rel="stylesheet" href="jixiong.css">
+</head>
+<body class="jx-empty">
+
+<header class="jx-top">
+  <a class="jx-back" href="./" title="返回全盘">←</a>
+  <div class="jx-title">
+    <time id="jx-date">—</time>
+    <span class="jx-sub" id="jx-sub"></span>
+  </div>
+  <div class="jx-now">
+    <span class="jx-manual" id="jx-manual" hidden title="六爻为手动起卦（其余七术仍按起卦时间）">手动盘</span>
+    <time id="jx-now">—</time>
+    <button type="button" id="jx-nowbtn" class="jx-btn">现在</button>
+  </div>
+</header>
+
+<div class="jx-err" id="jx-err" hidden><b>读盘失败</b><span id="jx-errt"></span></div>
+
+<main class="jx-main" id="jx-main">
+
+  <!-- 桌面：左栏＝大日历块 + 宜忌；右栏＝轮盘 + 12 时辰条 -->
+  <section class="jx-hero">
+    <div class="jx-cal">
+      <div class="jx-cal-day" id="jx-day">—</div>
+      <div class="jx-cal-lunar" id="jx-lunar">—</div>
+      <div class="jx-cal-gz" id="jx-gz">—</div>
+    </div>
+    <div class="jx-yj" id="jx-yj">
+      <div class="jx-yj-col jx-yi"><i>宜</i><div class="jx-tags" id="jx-yi"></div></div>
+      <div class="jx-yj-col jx-ji"><i>忌</i><div class="jx-tags" id="jx-ji"></div></div>
+    </div>
+  </section>
+
+  <section class="jx-wheelbox">
+    <div class="jx-wheel jx-wheel-hour">
+      <div class="jx-wheel-h">时辰轮<span id="jx-hsel"></span></div>
+      <div class="jx-ring">
+        <svg class="jx-svg" id="jx-hsvg" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div class="jx-labels" id="jx-hlabels"></div>
+        <div class="jx-hub" id="jx-hub"></div>
+        <button type="button" class="jx-hit" id="jx-hhit" aria-label="时辰轮"></button>
+      </div>
+      <div class="jx-cap" id="jx-hcap"></div>
+    </div>
+
+    <div class="jx-wheel jx-wheel-day">
+      <div class="jx-wheel-h">日轮</div>
+      <div class="jx-ring">
+        <svg class="jx-svg" id="jx-dsvg" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div class="jx-labels" id="jx-dlabels"></div>
+        <div class="jx-hub jx-hub-sm" id="jx-dhub"></div>
+      </div>
+      <div class="jx-note" id="jx-dnote" hidden></div>
+    </div>
+  </section>
+
+  <!-- 12 时辰条：与轮盘联动 -->
+  <div class="jx-hourswrap" id="jx-hourswrap"><section class="jx-hours" id="jx-hours" aria-label="十二时辰吉凶"></section></div>
+
+  <!-- 八术吉凶（用户要的“直观展示吉凶”，在小宫格之上） -->
+  <section class="jx-arts">
+    <div class="jx-sec-h">
+      <h2>八术吉凶</h2>
+      <div class="jx-shan">
+        <label>坐向（玄空）<select id="jx-shan"></select></label>
+        <label class="jx-sr">朝向<select id="jx-xiang"></select></label>
+      </div>
+    </div>
+    <div class="jx-artlist" id="jx-arts"></div>
+    <div class="jx-sum" id="jx-sum"></div>
+  </section>
+
+  <!-- 小宫格：只放我们真有的字段 -->
+  <section class="jx-cells" id="jx-cells"></section>
+
+  <footer class="jx-disc" id="jx-disc"></footer>
+</main>
+
+<script src="jixiong.js"></script>
+</body>
+</html>
