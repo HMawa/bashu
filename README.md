@@ -1,8 +1,8 @@
-# 八术同盘
+﻿# 八术同盘
 
 > 传统术数排盘算法与可复算解读 · 纯 Python 标准库 · 零依赖 · 本地优先
 
-**[在线体验](https://xuanfeng.fun/bazhu/)** · [交接文档](HANDOVER.md) · [算法总纲](ALGORITHM.md) · [声明与边界](DISCLAIMER.md) · [MIT License](LICENSE)
+**[在线体验](https://xuanfeng.fun/bashu/)** · [交接文档](HANDOVER.md) · [算法总纲](ALGORITHM.md) · [声明与边界](DISCLAIMER.md) · [MIT License](LICENSE)
 
 八字 · 六爻 · 紫微 · 梅花 · 奇门 · 大六壬 · 太乙 · 玄空飞星，外加黄历。八术算法规格 + 统一内核 + 一屏多盘 Web 应用。
 
@@ -18,7 +18,7 @@
 ## 1. 目录结构与阅读顺序
 
 ```
-bazhu/
+bashu/
 ├── README.md                      ← 你在读的文件
 ├── ALGORITHM.md                   ← 八术算法总纲（单文件 2302 行，照着写代码用这份）
 ├── HANDOVER.md                    ← 交接文档：部署 / 接口 / 排障 / 维护
